@@ -4,22 +4,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>HP6 - Himachal Open World</title>
+<title>HP6 V3 Himachal Open World</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07131d;color:white;font-family:Arial;text-align:center}
-h2{margin:12px}
-canvas{display:block;width:100%;height:42vh;background:#8bc4dc;touch-action:none}
+body{margin:0;background:#07131d;color:white;font-family:Arial}
+header{text-align:center;padding:10px;font-weight:bold}
+canvas{width:100%;height:42vh;display:block;background:#80b9d2;touch-action:none}
 .panel{padding:10px}
-button{background:#17445d;color:white;border:1px solid #4b849e;border-radius:10px;padding:14px 8px;font-size:15px;font-weight:bold;touch-action:none}
-button:active{background:#0789b3}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
-.info{display:flex;justify-content:space-around;background:#102838;padding:12px;border-radius:10px}
-#status{color:#9de7ef;font-size:13px}
+button,select{background:#193c52;color:white;border:1px solid #56849c;border-radius:12px;padding:13px 8px;font-size:14px;font-weight:bold}
+button:active{background:#087fa5}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.info{display:flex;justify-content:space-around;background:#102a3a;padding:12px;border-radius:10px}
+#status{text-align:center;color:#9de7ef;font-size:13px}
+.control{min-height:65px;touch-action:none}
+#settings{width:100%;margin:8px 0;padding:12px}
 </style>
 </head>
 <body>
-<h2>HP6 - HIMACHAL OPEN WORLD</h2>
+<header>HP6 V3 — HIMACHAL OPEN WORLD</header>
 <div class="info">
 <span id="mode">WALK</span>
 <span id="speed">0 km/h</span>
@@ -27,89 +30,116 @@ button:active{background:#0789b3}
 </div>
 <canvas id="game"></canvas>
 <div class="panel">
-<div class="grid">
-<button id="walk">WALK</button>
-<button id="drive">DRIVE</button>
+<select id="settings">
+<option value="wheel">Driving: Steering Wheel</option>
+<option value="stick">Driving: Virtual Joystick</option>
+</select>
+<div class="two">
+<button id="walk">WALK MODE</button>
+<button id="drive">DRIVE MODE</button>
+</div>
+<div class="row">
 <button id="enter">ENTER / EXIT</button>
-</div>
-<div class="grid">
-<button id="left">◀ LEFT</button>
-<button id="forward">▲ FORWARD</button>
-<button id="right">RIGHT ▶</button>
-</div>
-<div class="grid">
-<button id="back">▼ BACK</button>
 <button id="camera">CAMERA</button>
 <button id="fullscreen">⛶ FULL SCREEN</button>
 </div>
-<div class="grid">
-<button id="weatherBtn">CHANGE WEATHER</button>
+
+<div id="wheelControls">
+<div class="row">
+<button class="control" data-action="left">↶ STEER LEFT</button>
+<button class="control" data-action="gas">▲ ACCELERATOR</button>
+<button class="control" data-action="right">STEER RIGHT ↷</button>
+</div>
+<div class="row">
+<button class="control" data-action="brake">▼ BRAKE</button>
+<button class="control" data-action="hand">HANDBRAKE</button>
+<button id="horn">HORN</button>
+</div>
+</div>
+
+<div id="stickControls" style="display:none">
+<div class="row">
+<button class="control" data-action="left">◀ LEFT</button>
+<button class="control" data-action="gas">▲ FORWARD</button>
+<button class="control" data-action="right">RIGHT ▶</button>
+</div>
+<div class="row">
+<button class="control" data-action="back">▼ BACK</button>
+<button class="control" data-action="brake">BRAKE</button>
+<button class="control" data-action="hand">HANDBRAKE</button>
+</div>
+</div>
+
+<div class="row">
+<button id="jump">JUMP</button>
+<button id="weatherBtn">WEATHER</button>
 <button id="day">DAY / NIGHT</button>
-<button id="reset">RESET</button>
 </div>
-<p id="status">Welcome to Shimla. Explore the mountain road!</p>
+<p id="status">Welcome to Shimla! Select your controls and explore.</p>
 </div>
+
 <script>
-const c=document.getElementById("game"),ctx=c.getContext("2d");
-let x=0,turn=0,mode="WALK",inside=false,camera=0;
-let speed=0,weather=0,night=false;
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+const $=id=>document.getElementById(id);
+let mode="WALK",inside=false,night=false;
+let weather=0,speed=0,turn=0,position=0;
+let camera=0,jump=0;
 const weatherNames=["Clear","Rain","Fog","Snow"];
+const held={};
 function resize(){
- c.width=c.clientWidth*devicePixelRatio;
- c.height=c.clientHeight*devicePixelRatio;
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ const d=Math.min(devicePixelRatio||1,2);
+ canvas.width=canvas.clientWidth*d;
+ canvas.height=canvas.clientHeight*d;
+ ctx.setTransform(d,0,0,d,0,0);
 }
-new ResizeObserver(resize).observe(c);resize();
+new ResizeObserver(resize).observe(canvas);resize();
+
 function polygon(points,color){
  ctx.fillStyle=color;ctx.beginPath();
  points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));
  ctx.closePath();ctx.fill();
 }
 function draw(){
- const w=c.clientWidth,h=c.clientHeight;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
  const sky=ctx.createLinearGradient(0,0,0,h);
- sky.addColorStop(0,night?"#101d38":"#65b6df");
- sky.addColorStop(1,night?"#48536b":"#d7e8df");
+ sky.addColorStop(0,night?"#101b36":"#70b8d8");
+ sky.addColorStop(1,night?"#49536a":"#dce8dc");
  ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
 
- polygon([[0,h*.6],[w*.18,h*.18],[w*.34,h*.55],[w*.56,h*.12],[w*.76,h*.54],[w,h*.2],[w,h],[0,h]],"#426b5c");
- polygon([[0,h*.66],[w*.2,h*.4],[w*.4,h*.61],[w*.65,h*.34],[w*.84,h*.58],[w,h*.38],[w,h],[0,h]],"#254f3e");
-
- // mountain road
- polygon([[w*.34,h],[w*.66,h],[w*.56,h*.65],[w*.62,h*.53],[w*.52,h*.43],[w*.68,h*.32],[w*.62,h*.29],[w*.45,h*.4],[w*.53,h*.55],[w*.44,h*.67]],"#42484c");
- ctx.strokeStyle="#f4d68a";ctx.lineWidth=2;ctx.setLineDash([12,10]);
+ polygon([[0,h*.65],[w*.18,h*.2],[w*.34,h*.53],[w*.54,h*.12],[w*.77,h*.5],[w,h*.2],[w,h],[0,h]],"#527663");
+ polygon([[0,h*.7],[w*.22,h*.38],[w*.4,h*.61],[w*.64,h*.33],[w*.84,h*.6],[w,h*.37],[w,h],[0,h]],"#315a43");
+ polygon([[w*.34,h],[w*.67,h],[w*.56,h*.65],[w*.64,h*.53],[w*.52,h*.43],[w*.69,h*.32],[w*.62,h*.29],[w*.45,h*.4],[w*.53,h*.55],[w*.44,h*.68]],"#44494b");
+ ctx.strokeStyle="#f5d58b";ctx.lineWidth=2;ctx.setLineDash([12,10]);
  ctx.beginPath();ctx.moveTo(w*.5,h);ctx.lineTo(w*.5,h*.72);
- ctx.lineTo(w*.57,h*.55);ctx.lineTo(w*.49,h*.45);ctx.lineTo(w*.65,h*.32);ctx.stroke();ctx.setLineDash([]);
+ ctx.lineTo(w*.58,h*.55);ctx.lineTo(w*.5,h*.45);ctx.lineTo(w*.65,h*.32);
+ ctx.stroke();ctx.setLineDash([]);
 
- // Shimla houses
- for(let i=0;i<12;i++){
-  let bx=(i*89+15)%w,by=h*.38+(i%4)*17,s=22+(i%3)*8;
-  ctx.fillStyle=["#b77a58","#d8c29a","#9b9da0"][i%3];
+ for(let i=0;i<14;i++){
+  let bx=(i*83+12)%w,by=h*.38+(i%4)*16,s=22+(i%3)*7;
+  ctx.fillStyle=["#b77a58","#d6bd91","#999da1"][i%3];
   ctx.fillRect(bx,by,s,s*.7);
-  polygon([[bx-3,by],[bx+s/2,by-12],[bx+s+3,by]],"#60483f");
-  ctx.fillStyle="#334c61";ctx.fillRect(bx+6,by+7,7,8);
+  polygon([[bx-3,by],[bx+s/2,by-12],[bx+s+3,by]],"#684b40");
+  ctx.fillStyle="#304b5b";ctx.fillRect(bx+6,by+6,7,8);
  }
- // trees
  for(let i=0;i<18;i++){
   let tx=(i*71+10)%w,ty=h*.5+(i%4)*13;
-  ctx.fillStyle="#66462e";ctx.fillRect(tx-2,ty,4,12);
-  polygon([[tx,ty-19],[tx-12,ty+2],[tx+12,ty+2]],"#15563a");
+  ctx.fillStyle="#62442e";ctx.fillRect(tx-2,ty,4,12);
+  polygon([[tx,ty-19],[tx-12,ty+2],[tx+12,ty+2]],"#175438");
  }
- // player or car
- let px=w/2+Math.sin(turn)*20,py=h*.78;
+ const px=w/2+Math.sin(turn)*18,py=h*.78;
  if(inside){
   ctx.fillStyle="#b9cbd0";ctx.fillRect(px-25,py-22,50,32);
   ctx.fillStyle="#263e4c";ctx.fillRect(px-16,py-17,32,12);
-  ctx.fillStyle="#101820";ctx.fillRect(px-22,py+8,10,8);ctx.fillRect(px+12,py+8,10,8);
+  ctx.fillStyle="#111b24";ctx.fillRect(px-22,py+8,10,8);ctx.fillRect(px+12,py+8,10,8);
  }else{
-  ctx.fillStyle="#f0c49b";ctx.beginPath();ctx.arc(px,py-15,7,0,7);ctx.fill();
-  ctx.fillStyle="#1677a9";ctx.fillRect(px-7,py-8,14,23);
-  ctx.fillStyle="#17212b";ctx.fillRect(px-6,py+15,5,9);ctx.fillRect(px+2,py+15,5,9);
+  ctx.fillStyle="#f0c49b";ctx.beginPath();ctx.arc(px,py-15-jump,7,0,7);ctx.fill();
+  ctx.fillStyle="#1677a9";ctx.fillRect(px-7,py-8-jump,14,23);
+  ctx.fillStyle="#17212b";ctx.fillRect(px-6,py+15-jump,5,9);ctx.fillRect(px+2,py+15-jump,5,9);
  }
- // weather effects
  if(weather===1){
   ctx.strokeStyle="#d8efff99";
-  for(let i=0;i<45;i++){
+  for(let i=0;i<40;i++){
    let rx=(i*43+Date.now()/12)%w,ry=(i*37+Date.now()/7)%h;
    ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+10);ctx.stroke();
   }
@@ -126,59 +156,51 @@ function draw(){
  requestAnimationFrame(draw);
 }
 draw();
+
 function update(){
- document.getElementById("mode").textContent=inside?"DRIVE":mode;
- document.getElementById("speed").textContent=Math.round(speed*30)+" km/h";
- document.getElementById("weather").textContent=weatherNames[weather];
+ $("mode").textContent=inside?"DRIVE":mode;
+ $("speed").textContent=Math.round(speed*20)+" km/h";
+ $("weather").textContent=weatherNames[weather];
 }
-function move(d){
- if(d==="left")turn-=.12;
- if(d==="right")turn+=.12;
- if(d==="forward"){x+=Math.sin(turn);speed=Math.min(speed+.3,5)}
- if(d==="back"){x-=Math.sin(turn);speed=Math.max(speed-.5,0)}
+function act(a){
+ if(a==="left")turn-=.09;
+ if(a==="right")turn+=.09;
+ if(a==="gas"){speed=Math.min(5,speed+.25);position+=speed}
+ if(a==="brake")speed=Math.max(0,speed-.55);
+ if(a==="back"){speed=Math.max(0,speed-.25);position-=1}
+ if(a==="hand")speed=0;
  update();
 }
-["left","right","forward","back"].forEach(id=>{
- const b=document.getElementById(id);
+document.querySelectorAll("[data-action]").forEach(b=>{
+ const a=b.dataset.action;
  b.addEventListener("pointerdown",e=>{
-  e.preventDefault();move(id);
+  e.preventDefault();b.setPointerCapture(e.pointerId);
+  act(a);
  });
+ b.addEventListener("pointerup",()=>{});
+ b.addEventListener("pointercancel",()=>{});
 });
-document.getElementById("walk").onclick=()=>{
- mode="WALK";inside=false;speed=0;update();
- document.getElementById("status").textContent="Walking around Shimla.";
+
+$("settings").onchange=()=>{
+ const wheel=$("settings").value==="wheel";
+ $("wheelControls").style.display=wheel?"block":"none";
+ $("stickControls").style.display=wheel?"none":"block";
+ $("status").textContent=wheel?"Steering wheel controls selected.":"Virtual joystick-style buttons selected.";
 };
-document.getElementById("drive").onclick=()=>{
- mode="DRIVE";update();
- document.getElementById("status").textContent="Drive mode selected. Enter the vehicle.";
-};
-document.getElementById("enter").onclick=()=>{
- inside=!inside;mode=inside?"DRIVE":"WALK";
- speed=0;update();
- document.getElementById("status").textContent=inside?"Entered vehicle.":"Exited vehicle.";
-};
-document.getElementById("camera").onclick=()=>{
- camera=1-camera;
- document.getElementById("status").textContent=camera?"First Person Camera":"Third Person Camera";
-};
-document.getElementById("weatherBtn").onclick=()=>{
- weather=(weather+1)%4;update();
-};
-document.getElementById("day").onclick=()=>{
- night=!night;
- document.getElementById("status").textContent=night?"Night time":"Day time";
-};
-document.getElementById("reset").onclick=()=>{
- x=0;turn=0;speed=0;inside=false;mode="WALK";update();
-};
-document.getElementById("fullscreen").onclick=async()=>{
+$("walk").onclick=()=>{mode="WALK";inside=false;speed=0;update();$("status").textContent="Walking mode selected."};
+$("drive").onclick=()=>{mode="DRIVE";inside=true;update();$("status").textContent="Drive mode selected. Vehicle controls ready."};
+$("enter").onclick=()=>{inside=!inside;mode=inside?"DRIVE":"WALK";if(!inside)speed=0;update();$("status").textContent=inside?"Entered vehicle.":"Exited vehicle."};
+$("camera").onclick=()=>{camera=1-camera;$("status").textContent=camera?"First Person Camera":"Third Person Camera"};
+$("fullscreen").onclick=async()=>{
  try{
   if(!document.fullscreenElement)await document.documentElement.requestFullscreen();
   else await document.exitFullscreen();
- }catch(e){
-  document.getElementById("status").textContent="Fullscreen is not supported in this browser view.";
- }
+ }catch(e){$("status").textContent="Use browser menu to enable fullscreen if supported."}
 };
+$("weatherBtn").onclick=()=>{weather=(weather+1)%4;update()};
+$("day").onclick=()=>{night=!night;$("status").textContent=night?"Night time":"Day time"};
+$("jump").onclick=()=>{jump=35;setTimeout(()=>jump=0,350)};
+$("horn").onclick=()=>{$("status").textContent="HONK!"};
 update();
 </script>
 </body>
