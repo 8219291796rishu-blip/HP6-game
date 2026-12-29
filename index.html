@@ -3,123 +3,199 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>HP6 V3</title>
+<title>HP6 V4 - Himachal Open World</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07131d;color:white;font-family:Arial}
-header{text-align:center;padding:12px;font-size:21px;font-weight:bold}
-.info{display:flex;justify-content:space-around;background:#102b3a;padding:13px;font-size:17px}
-canvas{display:block;width:100%;height:43vh;background:#80b9d2;touch-action:none}
-.panel{padding:10px}
-button,select{background:#193c52;color:white;border:1px solid #56849c;border-radius:12px;padding:12px;font-size:15px;font-weight:bold}
+body{margin:0;background:#07131d;color:white;font-family:Arial;overflow:hidden;touch-action:none}
+header{text-align:center;padding:10px;font-weight:bold;font-size:20px}
+#info{display:flex;justify-content:space-around;background:#102b3a;padding:12px;font-size:16px}
+canvas{display:block;width:100%;height:55vh;background:#83c7df;touch-action:none}
+.panel{padding:8px}
+button,select{background:#193c52;color:white;border:1px solid #56849c;border-radius:12px;padding:12px;font-size:14px;font-weight:bold}
 button:active{background:#087fa5}
-.row{display:flex;gap:8px;margin:8px 0}
-.row>*{flex:1}
-select{width:100%;padding:14px}
-#driveControls{display:none;justify-content:space-between;align-items:end;height:175px;margin-top:12px}
-#steering{width:140px;height:140px;border:12px solid #9db7c5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:#173448;touch-action:none}
-.pedals{display:flex;gap:10px;align-items:end}
-.pedal{width:75px;height:115px;background:#23516a;border:3px solid #8ba9b9;border-radius:15px;touch-action:none}
-#stickControls{display:none;justify-content:space-between;margin-top:15px}
-.stickGroup{display:grid;grid-template-columns:repeat(3,65px);gap:6px}
-.stickGroup button{height:58px}
-#status{text-align:center;color:#9de7ef;font-size:13px;padding:10px}
+.row{display:flex;gap:8px;justify-content:space-around;margin:7px 0}
+.row button{flex:1}
+#settings{width:100%;margin:5px 0}
+#controls{display:flex;justify-content:space-between;align-items:end;padding:8px 14px}
+.pad{width:116px;height:116px;border:2px solid #9ac5d8;border-radius:50%;background:#17394d99;position:relative;touch-action:none}
+.knob{width:46px;height:46px;background:#b5d9e8;border-radius:50%;position:absolute;left:33px;top:33px;opacity:.9}
+#cameraPad{width:100px;height:100px;border:2px dashed #9ac5d8;border-radius:50%;display:grid;place-items:center;color:#d8f5ff;font-size:12px;touch-action:none}
+#vehicleControls{display:none;gap:8px;align-items:center;justify-content:space-around}
+.pedal{height:76px;min-width:76px}
+#steerWheel{width:112px;height:112px;border:9px solid #b5d9e8;border-radius:50%;display:none;touch-action:none;position:relative}
+#steerWheel:after{content:"";position:absolute;width:70px;height:8px;background:#b5d9e8;left:12px;top:43px}
+#status{text-align:center;color:#9de7ef;font-size:13px;padding:5px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
-<header>HP6 V3 — HIMACHAL OPEN WORLD</header>
-<div class="info">
+<header>HP6 V4 — HIMACHAL OPEN WORLD</header>
+<div id="info">
 <span id="mode">WALK</span><span id="speed">0 km/h</span><span id="weather">Clear</span>
 </div>
 <canvas id="game"></canvas>
 <div class="panel">
 <select id="settings">
-<option value="wheel">Settings: Steering Wheel</option>
-<option value="stick">Settings: Virtual Joystick</option>
+<option value="wheel">Driving: Steering Wheel</option>
+<option value="stick">Driving: Virtual Joystick</option>
 </select>
 <div class="row">
 <button id="walk">WALK MODE</button>
 <button id="drive">DRIVE MODE</button>
-</div>
-<div class="row">
 <button id="enter">ENTER / EXIT</button>
-<button id="camera">CAMERA</button>
-<button id="fullscreen">FULL SCREEN</button>
 </div>
-<div id="driveControls">
-<div id="steering">↶ STEER ↷</div>
-<div class="pedals">
-<button class="pedal" id="brake">BRAKE</button>
+<div id="controls">
+<div>
+<div class="pad" id="movePad"><div class="knob" id="moveKnob"></div></div>
+<div style="text-align:center;font-size:12px">MOVE</div>
+</div>
+<div id="cameraPad">CAMERA<br>DRAG</div>
+</div>
+<div id="vehicleControls">
+<div>
+<div class="pad" id="drivePad"><div class="knob" id="driveKnob"></div></div>
+<div id="steerWheel"></div>
+<div style="text-align:center;font-size:12px">STEERING</div>
+</div>
+<div style="display:flex;gap:8px">
 <button class="pedal" id="gas">ACCELERATOR</button>
-</div>
-</div>
-<div id="stickControls">
-<div class="stickGroup">
-<span></span><button data-act="forward">▲</button><span></span>
-<button data-act="left">◀</button><button data-act="back">▼</button><button data-act="right">▶</button>
-</div>
-<div class="pedals">
-<button class="pedal" id="sBrake">BRAKE</button>
-<button class="pedal" id="sGas">GAS</button>
+<button class="pedal" id="brake">BRAKE</button>
+<button class="pedal" id="hand">HANDBRAKE</button>
 </div>
 </div>
 <div class="row">
 <button id="jump">JUMP</button>
 <button id="weatherBtn">WEATHER</button>
 <button id="day">DAY / NIGHT</button>
+<button id="camera">CAMERA</button>
 </div>
-<div id="status">Welcome to Shimla! Select your controls.</div>
+<p id="status">Welcome to Shimla! Explore the mountain road.</p>
 </div>
 <script>
-const c=document.getElementById("game"),ctx=c.getContext("2d");
-let mode="WALK",inside=false,x=0,speed=0,steer=0,weather=0,night=false,cam=0,jump=0;
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+let W=0,H=0;
+function resize(){W=canvas.width=canvas.clientWidth*devicePixelRatio;H=canvas.height=canvas.clientHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+
+let mode="WALK",inside=false,x=0,z=0,angle=0,cam=0,speed=0;
+let night=false,weather=0,jump=0,gasOn=false,brakeOn=false,handOn=false;
+let move={x:0,y:0},drive={x:0,y:0};
+const $=id=>document.getElementById(id);
 const weatherNames=["Clear","Rain","Fog","Snow"];
-function resize(){c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
-new ResizeObserver(resize).observe(c);resize();
+
 function draw(){
-let w=c.clientWidth,h=c.clientHeight;
-ctx.clearRect(0,0,w,h);
-let sky=night?"#101d38":weather===2?"#9daeb5":"#80b9d2";
-ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-ctx.fillStyle="#426b55";
-for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(i*w/3-80,h*.58);ctx.lineTo(i*w/3+80,h*.12);ctx.lineTo(i*w/3+220,h*.58);ctx.fill()}
-ctx.fillStyle="#28583d";ctx.fillRect(0,h*.58,w,h*.42);
-ctx.fillStyle="#45494d";ctx.beginPath();ctx.moveTo(w*.34,h);ctx.lineTo(w*.44,h*.56);ctx.lineTo(w*.58,h*.56);ctx.lineTo(w*.72,h);ctx.fill();
-ctx.strokeStyle="#f5d77a";ctx.lineWidth=3;ctx.setLineDash([18,18]);ctx.beginPath();ctx.moveTo(w*.53,h);ctx.lineTo(w*.51,h*.57);ctx.stroke();ctx.setLineDash([]);
-if(mode==="DRIVE"&&inside){
-ctx.fillStyle="#c52f27";ctx.fillRect(w*.43,h*.70, w*.15, h*.13);
-ctx.fillStyle="#a9d9e8";ctx.fillRect(w*.455,h*.715,w*.10,h*.045);
-}else{
-ctx.fillStyle="#e9bd8c";ctx.beginPath();ctx.arc(w*.5,h*.69-jump,12,0,7);ctx.fill();
-ctx.fillStyle="#1687b4";ctx.fillRect(w*.485,h*.71-jump,24,42);
-ctx.fillStyle="#17232c";ctx.fillRect(w*.49,h*.82-jump,7,18);ctx.fillRect(w*.51,h*.82-jump,7,18);
-}
-if(weather===1||weather===3){ctx.strokeStyle=weather===3?"white":"#cce8f5";for(let i=0;i<35;i++){let rx=(i*47+Date.now()/18)%w,ry=(i*31+Date.now()/8)%h;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-4,ry+12);ctx.stroke()}}
-if(weather===2){ctx.fillStyle="rgba(220,230,235,.25)";ctx.fillRect(0,0,w,h)}
-requestAnimationFrame(draw);
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle=night?"#15283a":"#80c9e0";ctx.fillRect(0,0,w,h);
+ // mountains
+ for(let i=0;i<5;i++){
+  let mx=((i*190-x*.12)% (w+250))-80;
+  ctx.fillStyle=i%2?"#386b56":"#527c66";
+  ctx.beginPath();ctx.moveTo(mx,h*.55);ctx.lineTo(mx+110,h*.12);ctx.lineTo(mx+240,h*.55);ctx.fill();
+ }
+ // hills
+ ctx.fillStyle="#245b40";ctx.fillRect(0,h*.58,w,h*.42);
+ // winding road
+ ctx.fillStyle="#44484d";
+ ctx.beginPath();ctx.moveTo(w*.32,h);ctx.lineTo(w*.43,h*.58);ctx.lineTo(w*.56,h*.4);ctx.lineTo(w*.65,h*.34);ctx.lineTo(w*.76,h*.42);ctx.lineTo(w*.61,h*.57);ctx.lineTo(w*.68,h);ctx.fill();
+ ctx.strokeStyle="#f5d879";ctx.lineWidth=3;ctx.setLineDash([14,14]);
+ ctx.beginPath();ctx.moveTo(w*.5,h);ctx.lineTo(w*.5,h*.72);ctx.lineTo(w*.58,h*.53);ctx.lineTo(w*.68,h*.39);ctx.stroke();ctx.setLineDash([]);
+ // houses
+ for(let i=0;i<12;i++){
+  let hx=(i*97-x*.22)%(w+80);if(hx<0)hx+=w+80;
+  let hy=h*.48+(i%3)*20;
+  ctx.fillStyle=i%2?"#e8c88a":"#b9c7ce";ctx.fillRect(hx,hy,35,25);
+  ctx.fillStyle="#754b3c";ctx.beginPath();ctx.moveTo(hx-5,hy);ctx.lineTo(hx+17,hy-16);ctx.lineTo(hx+40,hy);ctx.fill();
+ }
+ // trees
+ for(let i=0;i<18;i++){
+  let tx=(i*61-x*.3)%(w+40);if(tx<0)tx+=w+40;
+  let ty=h*.58+(i%4)*18;
+  ctx.fillStyle="#174c37";ctx.beginPath();ctx.moveTo(tx,ty-25);ctx.lineTo(tx-15,ty+8);ctx.lineTo(tx+15,ty+8);ctx.fill();
+ }
+ // player or car
+ ctx.save();ctx.translate(w/2,h*.72);ctx.rotate(inside?angle:0);
+ if(inside){
+  ctx.fillStyle="#c5d5df";ctx.fillRect(-17,-30,34,60);
+  ctx.fillStyle="#172c3b";ctx.fillRect(-13,-24,26,16);
+  ctx.fillStyle="#111";ctx.fillRect(-21,-22,5,13);ctx.fillRect(16,-22,5,13);
+  ctx.fillRect(-21,13,5,13);ctx.fillRect(16,13,5,13);
+ }else{
+  ctx.fillStyle="#f0c28d";ctx.beginPath();ctx.arc(0,-13-jump,10,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#1686bd";ctx.fillRect(-12,-2-jump,24,35);
+  ctx.fillStyle="#17212a";ctx.fillRect(-9,32-jump,7,13);ctx.fillRect(3,32-jump,7,13);
+ }
+ ctx.restore();
+ if(weather===1){ctx.strokeStyle="#c8e9ff88";for(let i=0;i<35;i++){let rx=(i*37+Date.now()/15)%w;let ry=(i*53+Date.now()/8)%h;ctx.beginPath();ctx.moveTo(rx,ry);ctx.lineTo(rx-5,ry+13);ctx.stroke()}}
+ if(weather===3){ctx.fillStyle="#fff";for(let i=0;i<35;i++){ctx.beginPath();ctx.arc((i*41+Date.now()/30)%w,(i*67+Date.now()/20)%h,2,0,7);ctx.fill()}}
+ if(night){ctx.fillStyle="#07132277";ctx.fillRect(0,0,w,h)}
+ requestAnimationFrame(draw);
 }
 draw();
-function setMode(m){mode=m;document.getElementById("mode").textContent=m;document.getElementById("driveControls").style.display=m==="DRIVE"&&inside&&settings.value==="wheel"?"flex":"none";document.getElementById("stickControls").style.display=m==="DRIVE"&&inside&&settings.value==="stick"?"flex":"none";document.getElementById("status").textContent=m==="DRIVE"?"Driving mode active":"Walking mode active"}
-const settings=document.getElementById("settings");
-settings.onchange=()=>setMode(mode);
-document.getElementById("walk").onclick=()=>{inside=false;speed=0;setMode("WALK")};
-document.getElementById("drive").onclick=()=>{inside=true;setMode("DRIVE")};
-document.getElementById("enter").onclick=()=>{inside=!inside;speed=0;setMode(inside?"DRIVE":"WALK")};
-document.getElementById("camera").onclick=()=>{cam=1-cam;document.getElementById("status").textContent=cam?"First person camera":"Third person camera"};
-document.getElementById("fullscreen").onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
-document.getElementById("weatherBtn").onclick=()=>{weather=(weather+1)%4;document.getElementById("weather").textContent=weatherNames[weather]};
-document.getElementById("day").onclick=()=>night=!night;
-document.getElementById("jump").onclick=()=>{jump=20;setTimeout(()=>jump=0,350)};
-function hold(el,fn){el.addEventListener("pointerdown",e=>{e.preventDefault();el.setPointerCapture(e.pointerId);fn(true)});["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,()=>fn(false)))}
-hold(document.getElementById("gas"),v=>{if(v&&inside)speed=Math.min(120,speed+3);});
-hold(document.getElementById("brake"),v=>{if(v)speed=Math.max(0,speed-5)});
-hold(document.getElementById("sGas"),v=>{if(v&&inside)speed=Math.min(120,speed+3)});
-hold(document.getElementById("sBrake"),v=>{if(v)speed=Math.max(0,speed-5)});
-hold(document.getElementById("steering"),v=>{steer=v?1:0});
-document.getElementById("steering").addEventListener("pointermove",e=>{if(e.buttons){let r=e.currentTarget.getBoundingClientRect();steer=(e.clientX-r.left<r.width/2)?-1:1}});
-document.querySelectorAll("[data-act]").forEach(b=>hold(b,v=>{if(v&&inside){let a=b.dataset.act;if(a==="forward")speed=Math.min(120,speed+3);if(a==="back")speed=Math.max(0,speed-2);if(a==="left"||a==="right")steer=a==="left"?-1:1}else if(!v)steer=0}));
-setInterval(()=>{weather=(weather+1)%4;document.getElementById("weather").textContent=weatherNames[weather]},30000);
-setInterval(()=>{if(inside&&speed>0){x+=steer*speed*.02;speed=Math.max(0,speed-.15)}document.getElementById("speed").textContent=Math.round(speed)+" km/h"},100);
+
+function setMode(m){mode=m;$("mode").textContent=inside?"DRIVE":m;$("controls").classList.toggle("hidden",inside);$("vehicleControls").style.display=inside?"flex":"none";$("status").textContent=inside?"Driving mode active. Use the controls.":"Walking mode active."}
+$("walk").onclick=()=>{inside=false;setMode("WALK")};
+$("drive").onclick=()=>{inside=true;setMode("DRIVE")};
+$("enter").onclick=()=>{inside=!inside;setMode(inside?"DRIVE":"WALK")};
+$("camera").onclick=()=>{cam=(cam+1)%2;$("status").textContent=cam?"First-person camera selected":"Third-person camera selected"};
+$("weatherBtn").onclick=()=>{weather=(weather+1)%4;$("weather").textContent=weatherNames[weather]};
+$("day").onclick=()=>{night=!night;$("status").textContent=night?"Night time":"Day time"};
+$("jump").onclick=()=>{if(!inside){jump=22;setTimeout(()=>jump=0,350)}};
+
+function bindPad(pad,knob,state){
+ let active=false;
+ function update(e){
+  const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy,limit=r.width*.34;
+  const len=Math.hypot(dx,dy)||1;if(len>limit){dx=dx/len*limit;dy=dy/len*limit}
+  state.x=dx/limit;state.y=dy/limit;
+  knob.style.transform=`translate(${dx}px,${dy}px)`;
+ }
+ pad.addEventListener("pointerdown",e=>{active=true;pad.setPointerCapture(e.pointerId);update(e)});
+ pad.addEventListener("pointermove",e=>{if(active)update(e)});
+ function end(){active=false;state.x=0;state.y=0;knob.style.transform="translate(0,0)"}
+ pad.addEventListener("pointerup",end);pad.addEventListener("pointercancel",end);
+}
+bindPad($("movePad"),$("moveKnob"),move);
+bindPad($("drivePad"),$("driveKnob"),drive);
+
+let camStart=null;
+$("cameraPad").addEventListener("pointerdown",e=>{camStart=e.clientX});
+$("cameraPad").addEventListener("pointermove",e=>{if(camStart!==null)cam+=(e.clientX-camStart)*.01,camStart=e.clientX});
+$("cameraPad").addEventListener("pointerup",()=>camStart=null);
+$("cameraPad").addEventListener("pointercancel",()=>camStart=null);
+
+function hold(id,fn){$(id).addEventListener("pointerdown",e=>{e.preventDefault();fn(true)});["pointerup","pointercancel","pointerleave"].forEach(ev=>$(id).addEventListener(ev,()=>fn(false)))}
+hold("gas",v=>gasOn=v);hold("brake",v=>brakeOn=v);hold("hand",v=>handOn=v);
+
+$("settings").onchange=()=>{
+ let wheel=$("settings").value==="wheel";
+ $("drivePad").style.display=wheel?"none":"block";
+ $("steerWheel").style.display=wheel?"block":"none";
+ $("status").textContent=wheel?"Steering Wheel selected":"Virtual Joystick selected";
+};
+let wheelActive=false,wheelX=0;
+$("steerWheel").addEventListener("pointerdown",e=>{wheelActive=true;$("steerWheel").setPointerCapture(e.pointerId);wheelX=e.clientX});
+$("steerWheel").addEventListener("pointermove",e=>{if(wheelActive)wheelX=e.clientX});
+$("steerWheel").addEventListener("pointerup",()=>wheelActive=false);
+$("steerWheel").addEventListener("pointercancel",()=>wheelActive=false);
+
+function update(){
+ if(inside){
+  let steer=$("settings").value==="wheel"?(wheelActive?Math.max(-1,Math.min(1,(wheelX-window.innerWidth/2)/100)):0):drive.x;
+  if(gasOn)speed=Math.min(120,speed+0.6);
+  else speed=Math.max(0,speed-0.15);
+  if(brakeOn||handOn)speed=Math.max(0,speed-1.5);
+  angle+=steer*.035;
+  x+=speed*.12;
+  z+=speed*.08;
+ }else{
+  x+=move.x*2;z+=move.y*2;
+ }
+ $("speed").textContent=Math.round(speed)+" km/h";
+ requestAnimationFrame(update);
+}
+update();
 </script>
 </body>
 </html>
